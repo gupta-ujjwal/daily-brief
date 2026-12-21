@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Brief · 21 December 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' fill='none' stroke='%23E85A4F' stroke-width='2.5'/><circle cx='12' cy='12' r='3.5' fill='%23E85A4F'/></svg>">
+<style>
+  /* Switchboard v2 — sticky masthead, compact hero + glance stats, "Show" budget,
+     labelled action rows, full-bleed sheet. Two accent tokens: the bright coral
+     only on black (5.7:1), a darker coral on white (4.6:1) so every action passes AA. */
+  :root {
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+    --canvas: #0A0A0A; --hero-ink: #F5F5F5; --hero-gray: #A6A6A6; --hero-dim: #8A8A8A;
+    --sheet: #FFFFFF; --ink: #111111; --ink-soft: #3D3D3D; --gray: #6B6B6B;
+    --line: #E4E4E4; --hairline: #EDEDED;
+    --panel-dark: #171717; --panel-dark2: #202020;
+    --accent: #E85A4F;            /* on black only */
+    --accent-ink: #C8412F;        /* on white — 4.6:1 */
+    --accent-deep: #B23929;       /* on the tinted --accent-soft ground — 5.25:1 */
+    --accent-soft: rgba(200,65,47,.09);
+    --font-body: "Inter", -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --topbar-h: 56px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--canvas); color: var(--ink); font: 15.5px/1.55 var(--font-body);
+    -webkit-font-smoothing: antialiased; }
+  .in { max-width: 1180px; margin: 0 auto; padding: 0 var(--s5); }
+
+  /* Every interactive thing gets a visible focus ring (was 1 rule in 122). */
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 3px; }
+  .topbar :focus-visible, .hero :focus-visible { outline-color: var(--accent); }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 200; background: #FFF; color: var(--ink);
+    padding: 10px 16px; font: 600 14px/1 var(--font-body); border-radius: 0 0 8px 0; }
+  .skip:focus { left: 0; }
+
+  /* ---- Sticky masthead ---- */
+  .topbar { position: sticky; top: 0; z-index: 40; background: rgba(10,10,10,.92);
+    backdrop-filter: blur(12px); border-bottom: 1px solid #232323; }
+  .topbar .in { display: flex; align-items: center; gap: var(--s5); height: var(--topbar-h); }
+  .logo { display: flex; align-items: center; gap: 9px; color: var(--hero-ink);
+    text-decoration: none; flex: none; }
+  .logo .mark { width: 26px; height: 26px; border: 2.2px solid var(--hero-ink);
+    display: grid; place-items: center; font: 800 11px/1 var(--font-mono); }
+  .logo span.wm { font: 700 13.5px/1 var(--font-body); letter-spacing: .02em; }
+
+  .tabinput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .tabbar { display: flex; gap: var(--s1); flex: 1; min-width: 0; overflow-x: auto;
+    scrollbar-width: none; }
+  .tabbar::-webkit-scrollbar { display: none; }
+  .tab { font: 600 13.5px/1 var(--font-body); color: var(--hero-gray); padding: 9px 13px;
+    border-radius: 8px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center;
+    white-space: nowrap; transition: color .12s, background .12s; user-select: none; }
+  .tab .n { font: 600 11px/1 var(--font-mono); opacity: .65; }
+  .tab .new-count { font: 700 10px/1 var(--font-mono); color: var(--accent);
+    background: rgba(232,90,79,.14); padding: 3px 6px; border-radius: 999px; }
+  .tab .new-count:empty { display: none; }
+  .tab:hover { color: #FFFFFF; background: var(--panel-dark); }
+  #tab-industry:checked ~ .topbar .tab-industry,
+  #tab-learning:checked ~ .topbar .tab-learning,
+  #tab-products:checked ~ .topbar .tab-products,
+  #tab-personal:checked ~ .topbar .tab-personal {
+    background: #FFFFFF; color: #111111; }
+  #tab-industry:focus-visible ~ .topbar .tab-industry,
+  #tab-learning:focus-visible ~ .topbar .tab-learning,
+  #tab-products:focus-visible ~ .topbar .tab-products,
+  #tab-personal:focus-visible ~ .topbar .tab-personal {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .saved-btn { flex: none; display: inline-flex; align-items: center; gap: 7px;
+    min-height: 38px; padding: 0 14px; border-radius: 9px; cursor: pointer;
+    background: var(--panel-dark); border: 1px solid #2E2E2E; color: #E4E4E4;
+    font: 600 13px/1 var(--font-body); transition: border-color .12s, color .12s; }
+  .saved-btn:hover { border-color: #5A5A5A; color: #FFFFFF; }
+  .saved-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .saved-btn .n { font: 700 11.5px/1 var(--font-mono); color: var(--accent); }
+  .saved-btn.has svg { fill: var(--accent); stroke: var(--accent); }
+
+  /* ---- Hero (compact) ---- */
+  .hero { color: var(--hero-ink); padding: var(--s6) 0 var(--s6); }
+  .hero .in { display: grid; grid-template-columns: minmax(0,1fr) auto;
+    gap: var(--s6); align-items: start; }
+  .hero h1 { font: 800 clamp(30px, 4.4vw, 46px)/1.05 var(--font-body);
+    letter-spacing: -.035em; max-width: 20ch; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .dateline { color: var(--hero-gray); font: 500 13px/1.4 var(--font-mono); margin-top: var(--s3); }
+  /* Phone-only stand-in for the big-number stat panel, which costs too much
+     vertical space above the fold on a 390px screen. */
+  .glance { display: none; color: var(--hero-gray); font: 500 13px/1.4 var(--font-mono);
+    margin-top: var(--s2); }
+  .glance b { color: var(--hero-ink); font-weight: 700; }
+  .glance .new { color: var(--accent); font-weight: 700; }
+
+  .controls { display: grid; gap: var(--s3); margin-top: var(--s5); }
+  .ctl { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+  .ctl-label { font: 650 10px/1.2 var(--font-mono); letter-spacing: .14em;
+    color: var(--hero-dim); text-transform: uppercase; margin-right: var(--s1); min-width: 52px; }
+  .seg { display: inline-flex; gap: var(--s1); background: var(--panel-dark);
+    border: 1px solid #262626; border-radius: 10px; padding: 3px; }
+  .seg button { font: 600 12.5px/1 var(--font-body); color: var(--hero-gray);
+    background: none; border: none; border-radius: 7px; padding: 9px 13px; cursor: pointer;
+    min-height: 34px; transition: background .12s, color .12s; }
+  .seg button:hover { color: #FFFFFF; }
+  .seg button.on { background: #FFFFFF; color: #111111; }
+  .readout { font: 600 12px/1 var(--font-mono); color: var(--accent); padding-left: var(--s2); }
+
+  .chip { font: 600 12.5px/1 var(--font-body); color: #C8C8C8; background: var(--panel-dark);
+    border: 1px solid #2C2C2C; border-radius: 8px; padding: 0 13px; cursor: pointer;
+    min-height: 36px; display: inline-flex; align-items: center; gap: 6px;
+    transition: background .12s, border-color .12s, color .12s; }
+  .chip .n { font: 600 11px/1 var(--font-mono); opacity: .6; }
+  .chip:hover { border-color: #5A5A5A; color: #FFFFFF; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .chip.on .n { opacity: .85; }
+  .chip-clear { background: none; border: none; color: var(--hero-gray); cursor: pointer;
+    font: 600 12px/1 var(--font-mono); text-decoration: underline; padding: 8px; min-height: 34px; }
+  .chip-clear:hover { color: #FFFFFF; }
+  .chip-clear[hidden] { display: none; }
+
+  /* glance stats — fills what used to be dead space */
+  .stats { display: flex; gap: var(--s6); border-left: 1px solid #262626;
+    padding-left: var(--s6); }
+  .stat { display: grid; gap: 5px; }
+  .stat b { font: 800 30px/1 var(--font-body); letter-spacing: -.02em; color: var(--hero-ink); }
+  .stat b.accent { color: var(--accent); }
+  .stat span { font: 600 10.5px/1.3 var(--font-mono); letter-spacing: .1em;
+    text-transform: uppercase; color: var(--hero-dim); max-width: 11ch; }
+  .stat[hidden] { display: none; }
+
+  /* ---- Sheet (full-bleed white, closes the void) ---- */
+  .sheet { background: var(--sheet); padding: var(--s5) 0 var(--s8); }
+  .ai-note { font: 500 11.5px/1.5 var(--font-mono); color: var(--gray);
+    border-bottom: 1px solid var(--hairline); padding-bottom: var(--s3); margin-bottom: var(--s4); }
+  .ai-note b { color: var(--ink-soft); }
+  .panel { display: none; }
+  #tab-industry:checked ~ .sheet #panel-industry,
+  #tab-learning:checked ~ .sheet #panel-learning,
+  #tab-products:checked ~ .sheet #panel-products,
+  #tab-personal:checked ~ .sheet #panel-personal {
+    display: block; animation: panel-in .22s ease both; }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .panel-intro { color: var(--gray); font: 500 13.5px/1.5 var(--font-mono); margin-bottom: var(--s5); }
+
+  .trim { font: 600 12.5px/1.5 var(--font-mono); color: var(--ink-soft);
+    background: var(--accent-soft); border-radius: 8px; padding: 10px var(--s4);
+    margin-bottom: var(--s5); display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
+  .trim[hidden] { display: none; }
+  .trim button { background: none; border: none; color: var(--accent-deep); cursor: pointer;
+    font: 700 12.5px/1 var(--font-mono); text-decoration: underline; padding: 6px 2px; }
+
+  .src-kicker { font: 700 10px/1.3 var(--font-mono); letter-spacing: .14em;
+    text-transform: uppercase; color: #5F5F5F; white-space: nowrap; }
+  .meta { font: 500 12px/1.5 var(--font-mono); color: var(--gray); display: flex;
+    gap: 9px; align-items: center; flex-wrap: wrap; }
+  .meta .also { color: var(--gray); }
+  /* AI provenance: one glyph, not a badge on all 30 items */
+  .gm { color: var(--accent-ink); font-size: 12px; margin-right: 5px; cursor: help; }
+
+  /* ---- Action rows — labelled, 40px+ targets ---- */
+  .actions { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 40px; padding: 0 16px; border-radius: 9px; cursor: pointer;
+    font: 650 13.5px/1 var(--font-body); text-decoration: none; white-space: nowrap;
+    background: #FFFFFF; color: var(--ink-soft); border: 1px solid var(--line);
+    transition: border-color .12s, color .12s, background .12s, transform .1s; }
+  .btn:hover { border-color: #B9B9B9; color: var(--ink); }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--accent-ink); border-color: var(--accent-ink); color: #FFFFFF; }
+  .btn-primary:hover { background: #B23929; border-color: #B23929; color: #FFFFFF; }
+  .btn-sm { min-height: 38px; padding: 0 13px; font-size: 13px; }
+  .btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
+  .bm-btn.on { border-color: var(--accent-ink); color: var(--accent-ink); background: var(--accent-soft); }
+  .bm-btn.on svg { fill: currentColor; }
+
+  /* ---- Lead ---- */
+  .lead { position: relative; border: 1px solid var(--line); border-left: 5px solid var(--accent-ink);
+    border-radius: 14px; padding: var(--s5) var(--s6) var(--s5) var(--s5); margin-bottom: var(--s5);
+    box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 12px 34px rgba(0,0,0,.07);
+    display: grid; gap: var(--s3); }
+  .lead .top-row { display: flex; justify-content: space-between; align-items: center;
+    gap: var(--s3); flex-wrap: wrap; }
+  .lead .top-row .src-kicker { color: var(--accent-ink); }
+  .tag { font: 700 9.5px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase;
+    color: var(--accent-deep); background: var(--accent-soft); padding: 6px 9px; border-radius: 5px; }
+  .lead h2 { font: 800 clamp(24px, 3.1vw, 33px)/1.16 var(--font-body); letter-spacing: -.025em; }
+  .lead h2 a { color: inherit; text-decoration: none; }
+  .lead h2 a:hover { color: var(--accent-ink); }
+  .lead .gist { font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 66ch; }
+  .lead .actions { margin-top: var(--s2); }
+
+  /* ---- Secondary cards ---- */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); }
+  .grid[hidden] { display: none; }
+  .story { border: 1px solid var(--line); border-radius: 14px; padding: var(--s4);
+    display: flex; flex-direction: column; gap: var(--s3); background: #FFFFFF;
+    transition: transform .14s, box-shadow .14s; }
+  .story:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.09); }
+  .story h3 { font: 700 17px/1.3 var(--font-body); letter-spacing: -.012em; }
+  .story h3 a { color: inherit; text-decoration: none; }
+  .story h3 a:hover { color: var(--accent-ink); }
+  .story .gist { font-size: 13.5px; line-height: 1.58; color: #4A4A4A; flex: 1; }
+  .story .actions { margin-top: auto; padding-top: var(--s1); }
+
+  /* ---- Tail rows — title first, hard left ---- */
+  .tail { margin-top: var(--s6); border-top: 1px solid var(--line); }
+  .tail[hidden] { display: none; }
+  .row { display: flex; gap: var(--s4); align-items: flex-start; justify-content: space-between;
+    padding: var(--s4) 2px; border-bottom: 1px solid var(--hairline); }
+  .row:hover { background: #FCFCFC; }
+  .row-main { min-width: 0; display: grid; gap: 7px; }
+  .row-title { font: 700 16px/1.35 var(--font-body); letter-spacing: -.01em; }
+  .row-title a { color: inherit; text-decoration: none; }
+  .row:hover .row-title a { color: var(--accent-ink); }
+  .row .gist { font-size: 13.5px; line-height: 1.5; color: #565656; max-width: 78ch; }
+  .row .actions { flex: none; }
+
+  .item.is-hidden { display: none; }
+  /* Read-state marks the *status*, not the content — greying the headline of an
+     already-read story makes revisiting it harder for no gain. */
+  .item.seen .gist { color: var(--gray); }
+  .item.seen .src-kicker::after { content: " · read"; color: #8A8A8A;
+    text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .item.new-item .src-kicker::after { content: " · NEW"; color: var(--accent-ink); }
+
+  /* ---- Completion state — the payoff of a finite product ---- */
+  .done { margin-top: var(--s8); border-top: 2px solid var(--ink); padding-top: var(--s6);
+    text-align: center; display: grid; gap: var(--s3); justify-items: center; }
+  .done-h { font: 800 clamp(24px, 3vw, 32px)/1.15 var(--font-body); letter-spacing: -.03em; }
+  .done-sub { font: 500 14.5px/1.5 var(--font-body); color: var(--gray); }
+  .done-sub b { color: var(--ink); font-weight: 700; }
+  .done .actions { margin-top: var(--s3); justify-content: center; }
+  .done-next { font: 600 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gray); margin-top: var(--s3); }
+
+  /* ---- Footer (black band closes the composition) ---- */
+  .foot { background: var(--canvas); color: var(--hero-gray); padding: var(--s7) 0;
+    text-align: center; font: 500 12.5px/1.9 var(--font-mono); }
+  .foot a { color: var(--accent); text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+  .provenance { color: #CFCFCF; margin-bottom: var(--s2); }
+  .provenance.degraded { color: var(--accent); font-weight: 600; }
+
+  /* ---- Saved drawer ---- */
+  .bm-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 59;
+    opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+  .bm-backdrop.open { opacity: 1; visibility: visible; }
+  /* Closed drawer is visibility:hidden — otherwise its shadow bleeds a grey band
+     down the right edge of the page and its controls stay in the tab order. */
+  .bm-drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 94vw);
+    background: #FFFFFF; z-index: 60; transform: translateX(100%); visibility: hidden;
+    transition: transform .26s cubic-bezier(.4,0,.2,1), visibility .26s;
+    display: flex; flex-direction: column; }
+  .bm-drawer.open { transform: none; visibility: visible;
+    box-shadow: -20px 0 50px rgba(0,0,0,.5); }
+  .bm-head { display: flex; align-items: center; justify-content: space-between;
+    padding: var(--s5) var(--s5) var(--s3); border-bottom: 1px solid var(--line); }
+  .bm-head h2 { font: 800 20px/1 var(--font-body); letter-spacing: -.01em; }
+  .bm-head-actions { display: flex; align-items: center; gap: 6px; }
+  .bm-export, .bm-import-btn { background: none; border: 1px solid var(--line); color: var(--ink-soft);
+    font: 600 11px/1 var(--font-mono); padding: 9px 11px; border-radius: 7px; cursor: pointer; }
+  .bm-export:hover, .bm-import-btn:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+  .bm-close { background: none; border: none; color: var(--gray); font-size: 24px;
+    cursor: pointer; line-height: 1; padding: 4px 9px; border-radius: 6px; }
+  .bm-close:hover { color: var(--ink); }
+  .bm-newgroup { display: flex; gap: var(--s2); padding: var(--s3) var(--s5); border-bottom: 1px solid var(--line); }
+  .bm-newgroup input { flex: 1; background: #FAFAF9; border: 1px solid var(--line);
+    border-radius: 8px; color: var(--ink); padding: 10px 11px; font: 13px/1 inherit; }
+  .bm-newgroup input:focus { outline: none; border-color: var(--accent-ink); }
+  .bm-newgroup button { background: var(--accent-ink); color: #FFFFFF; border: none;
+    border-radius: 8px; padding: 0 15px; font: 700 13px/1 var(--font-mono); cursor: pointer; }
+  .bm-body { overflow-y: auto; padding: var(--s2) var(--s5) var(--s6); flex: 1; }
+  .bm-empty { color: var(--gray); font-size: 14px; text-align: center; padding: var(--s6) var(--s3); }
+  .bm-group { margin-top: var(--s4); }
+  .bm-group-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+    padding-bottom: var(--s2); margin-bottom: var(--s2); border-bottom: 1px dashed var(--line); }
+  .bm-group-h .name { font: 700 12px/1 var(--font-mono); letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-soft); }
+  .bm-group-h .name .n { color: var(--gray); }
+  .bm-del-group { background: none; border: none; color: var(--gray); cursor: pointer;
+    font: 11px/1 var(--font-mono); padding: 6px 7px; border-radius: 5px; }
+  .bm-del-group:hover { color: var(--accent-ink); }
+  .bm-item { background: #FAFAF9; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin-bottom: 9px; }
+  .bm-item .t { display: block; color: var(--ink); text-decoration: none; font: 600 14px/1.32 var(--font-body); }
+  .bm-item .t:hover { color: var(--accent-ink); }
+  .bm-item .row2 { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+  .bm-item .src { font: 500 11px/1 var(--font-mono); color: var(--gray);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .bm-item select { margin-left: auto; background: #FFFFFF; color: var(--ink-soft);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: 11px/1 inherit; cursor: pointer; }
+  .bm-item .rm { background: none; border: none; color: var(--gray); cursor: pointer;
+    font-size: 15px; padding: 5px 7px; border-radius: 5px; }
+  .bm-item .rm:hover { color: var(--accent-ink); }
+
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 860px) {
+    .hero .in { grid-template-columns: 1fr; gap: var(--s5); }
+    .stats { border-left: none; padding-left: 0; border-top: 1px solid #262626;
+      padding-top: var(--s4); gap: var(--s7); }
+    .stat b { font-size: 24px; }
+  }
+  @media (max-width: 720px) {
+    .in { padding: 0 var(--s4); }
+    .topbar .in { gap: var(--s3); }
+    .logo span.wm { display: none; }
+    .tab { padding: 13px; }
+    .hero { padding: var(--s5) 0 var(--s5); }
+    .hero h1 { font-size: 29px; }
+    /* Swap the stat panel for a one-line glance, and let each control row scroll
+       sideways instead of wrapping — together this lifts the first headline
+       roughly 300px up the page. */
+    .stats { display: none; }
+    .glance { display: block; }
+    .gen { display: none; }
+    .controls { gap: var(--s2); margin-top: var(--s4); }
+    .ctl { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .ctl::-webkit-scrollbar { display: none; }
+    .ctl-label { min-width: 0; flex: none; }
+    .seg, .chip, .chip-clear, .readout { flex: none; }
+    .grid { grid-template-columns: 1fr; }
+    .sheet { padding: var(--s5) 0 var(--s7); }
+    .lead { padding: var(--s4); }
+    .row { flex-direction: column; gap: var(--s3); }
+    .row .actions { width: 100%; }
+    .btn { flex: 1 1 auto; }
+    .stats { gap: var(--s5); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to today's stories</a>
+  <input type="radio" name="brieftab" id="tab-industry" class="tabinput" checked>
+  <input type="radio" name="brieftab" id="tab-learning" class="tabinput">
+  <input type="radio" name="brieftab" id="tab-products" class="tabinput">
+  <input type="radio" name="brieftab" id="tab-personal" class="tabinput">
+
+  <div class="topbar">
+    <div class="in">
+      <a class="logo" href="#content"><span class="mark">DB</span><span class="wm">Daily Brief</span></a>
+      <nav class="tabbar" aria-label="Sections">
+        <label for="tab-industry" class="tab tab-industry">The Wire <span class="n">9</span><span class="new-count" data-tab-key="industry"></span></label>
+        <label for="tab-learning" class="tab tab-learning">Deep Dives <span class="n">14</span><span class="new-count" data-tab-key="learning"></span></label>
+        <label for="tab-products" class="tab tab-products">Worth a Try <span class="n">5</span><span class="new-count" data-tab-key="products"></span></label>
+        <label for="tab-personal" class="tab tab-personal">Off the Clock <span class="n">2</span><span class="new-count" data-tab-key="personal"></span></label>
+      </nav>
+      <button class="saved-btn" id="bmTab" type="button" aria-label="Open your saved stories">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+        Saved <span class="n" id="bmCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="in">
+      <div>
+        <h1>The day in <em>tech</em>, distilled.</h1>
+        <p class="dateline">Monday, 21 December 2026<span class="gen"> · generated 21 Dec 2026, 08:03</span></p>
+        <p class="glance"><b>30</b> stories · <b>~5 min</b> to skim<span id="glanceNew"></span></p>
+        <div class="controls">
+          <div class="ctl">
+            <span class="ctl-label">Show</span>
+            <div class="seg" id="budget" role="group" aria-label="How many stories per section">
+              <button type="button" data-budget="3">Top 3</button>
+              <button type="button" data-budget="8">Top 8</button>
+              <button type="button" data-budget="0" class="on">Everything</button>
+            </div>
+            <span class="readout" id="readout"></span>
+          </div>
+          <div class="ctl" id="chips">
+            <span class="ctl-label">Sources</span>
+            <button class="chip" type="button" data-src="hackernews">HN<span class="n">26</span></button>
+          <button class="chip" type="button" data-src="substack">Substack<span class="n">9</span></button>
+          <button class="chip" type="button" data-src="medium">Medium<span class="n">10</span></button>
+            <button class="chip-clear" id="chipClear" type="button" hidden>clear</button>
+          </div>
+        </div>
+      </div>
+      <aside class="stats" aria-label="Today at a glance">
+        <div class="stat"><b>30</b><span>stories today</span></div>
+        <div class="stat"><b>~5</b><span>min to skim</span></div>
+        <div class="stat" id="newStat" hidden><b class="accent" id="newNum">0</b><span>new since last visit</span></div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="sheet" id="content">
+    <div class="in">
+      <p class="ai-note"><span class="gm" aria-hidden="true">&#10022;</span> marks an <b>AI-written</b> one-line summary · headlines and links are the originals</p>
+      <section id="panel-industry" class="panel">
+        <p class="panel-intro">What's moving across the industry — funding, deals, launches and power plays.</p>
+        <p class="trim" hidden><span class="trim-text"></span><button type="button" data-show-all>Show everything →</button></p>
+        <article class="item lead" data-src="hackernews" data-created="1797770243" data-rank="0" data-brief-item>
+        <div class="top-row">
+          <span class="src-kicker">Hacker News</span>
+          <span class="tag">Top story · most discussed</span>
+        </div>
+        <h2><a href="https://github.com/LEXUGE/robotic">Block Anthropic traffic from your websites</a></h2>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Why it matters: a push to block Anthropic&#x27;s crawlers spotlights the fight over who controls web content, with commenters split on whether it&#x27;s justified.</p>
+        <div class="meta">▲ 1409 · 604 comments · 13h ago</div>
+        <div class="actions"><a class="btn btn-primary" href="https://github.com/LEXUGE/robotic">Read the story →</a><a class="btn" href="https://news.ycombinator.com/item?id=50976255">604 comments</a><button class="btn bm-btn" type="button" aria-pressed="false" data-url="https://github.com/LEXUGE/robotic" data-title="Block Anthropic traffic from your websites" data-source="hackernews" data-label="Hacker News" data-gist="Why it matters: a push to block Anthropic&#x27;s crawlers spotlights the fight over who controls web content, with commenters split on whether it&#x27;s justified." data-cat="industry" data-discuss="https://news.ycombinator.com/item?id=50976255"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <div class="grid">
+        <article class="item story" data-src="hackernews" data-created="1797796325" data-rank="1" data-brief-item>
+        <span class="src-kicker">Hacker News</span>
+        <h3><a href="https://paul.koeck.dev/writeups/gemini-chat-titles">I got a live feed of everyone&#x27;s Gemini chat titles</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>A researcher saw a live stream of other users&#x27; Gemini chat titles, raising privacy alarms and questions about how much Google support is outsourced.</p>
+        <div class="meta">▲ 510 · 158 comments · 6h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://paul.koeck.dev/writeups/gemini-chat-titles">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50980867">158 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://paul.koeck.dev/writeups/gemini-chat-titles" data-title="I got a live feed of everyone&#x27;s Gemini chat titles" data-source="hackernews" data-label="Hacker News" data-gist="A researcher saw a live stream of other users&#x27; Gemini chat titles, raising privacy alarms and questions about how much Google support is outsourced." data-cat="industry" data-discuss="https://news.ycombinator.com/item?id=50980867"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item story" data-src="substack" data-created="1797556964" data-rank="2" data-brief-item>
+        <span class="src-kicker">Platformer</span>
+        <h3><a href="https://www.platformer.news/7-predictions-for-2027/">7 predictions for 2027</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Casey Newton&#x27;s seven predictions for tech in 2027, plus a candid look back at what he got right and wrong about 2026.</p>
+        <div class="meta">Casey Newton · 3d ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://www.platformer.news/7-predictions-for-2027/">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://www.platformer.news/7-predictions-for-2027/" data-title="7 predictions for 2027" data-source="substack" data-label="Platformer" data-gist="Casey Newton&#x27;s seven predictions for tech in 2027, plus a candid look back at what he got right and wrong about 2026." data-cat="industry" data-discuss="https://www.platformer.news/7-predictions-for-2027/"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item story" data-src="hackernews" data-created="1797762000" data-rank="3" data-brief-item>
+        <span class="src-kicker">Hacker News</span>
+        <h3><a href="https://fahrplan.events.ccc.de/congress/2026/fahrplan/">40C3 – Schedule Calendar</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>The 40C3 hacker conference schedule is out; commenters pick talks like Fil-C memory safety, while many lament that tickets sold out almost instantly.</p>
+        <div class="meta">▲ 228 · 41 comments · 16h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://fahrplan.events.ccc.de/congress/2026/fahrplan/">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50975293">41 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://fahrplan.events.ccc.de/congress/2026/fahrplan/" data-title="40C3 – Schedule Calendar" data-source="hackernews" data-label="Hacker News" data-gist="The 40C3 hacker conference schedule is out; commenters pick talks like Fil-C memory safety, while many lament that tickets sold out almost instantly." data-cat="industry" data-discuss="https://news.ycombinator.com/item?id=50975293"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="tail">
+        <article class="item row" data-src="substack" data-created="1797531786" data-rank="4" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://newsletter.pragmaticengineer.com/p/the-pulse-why-did-outlook-email-go">The Pulse: Why did Outlook Email go down for 24 hours?</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Why it matters: covers Microsoft&#x27;s largest-ever outage, a 24-hour Outlook failure, plus lobbying against open models and IBM HashiCorp&#x27;s worst outage and incident.</p>
+          <div class="meta"><span class="src-kicker">The Pragmatic Engineer</span> · Gergely Orosz · 3d ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://newsletter.pragmaticengineer.com/p/the-pulse-why-did-outlook-email-go">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://newsletter.pragmaticengineer.com/p/the-pulse-why-did-outlook-email-go" data-title="The Pulse: Why did Outlook Email go down for 24 hours?" data-source="substack" data-label="The Pragmatic Engineer" data-gist="Why it matters: covers Microsoft&#x27;s largest-ever outage, a 24-hour Outlook failure, plus lobbying against open models and IBM HashiCorp&#x27;s worst outage and incident." data-cat="industry" data-discuss="https://newsletter.pragmaticengineer.com/p/the-pulse-why-did-outlook-email-go"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="hackernews" data-created="1797814208" data-rank="5" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://twitter.com/hanoverr56/status/2134663585133412667">Anthropic&#x27;s developer backlash has officially broken a GitHub record</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Developers are mass-protesting Anthropic on GitHub, a record backlash; some commenters call the complaints performative while others cite appropriation of ideas.</p>
+          <div class="meta"><span class="src-kicker">Hacker News</span> · ▲ 137 · 85 comments · 1h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://twitter.com/hanoverr56/status/2134663585133412667">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50983734">85 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://twitter.com/hanoverr56/status/2134663585133412667" data-title="Anthropic&#x27;s developer backlash has officially broken a GitHub record" data-source="hackernews" data-label="Hacker News" data-gist="Developers are mass-protesting Anthropic on GitHub, a record backlash; some commenters call the complaints performative while others cite appropriation of ideas." data-cat="industry" data-discuss="https://news.ycombinator.com/item?id=50983734"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="hackernews" data-created="1797808717" data-rank="6" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://www.petervijeh.com/projects/hacks-and-outages">Hacks went exponential in 2026 – CVEs hit a 32x pace</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Why it matters: CVE counts are on a 32x pace in 2026; maintainers say AI-driven reports surge but many are marginal, low-impact cases.</p>
+          <div class="meta"><span class="src-kicker">Hacker News</span> · ▲ 135 · 75 comments · 3h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://www.petervijeh.com/projects/hacks-and-outages">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50982994">75 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://www.petervijeh.com/projects/hacks-and-outages" data-title="Hacks went exponential in 2026 – CVEs hit a 32x pace" data-source="hackernews" data-label="Hacker News" data-gist="Why it matters: CVE counts are on a 32x pace in 2026; maintainers say AI-driven reports surge but many are marginal, low-impact cases." data-cat="industry" data-discuss="https://news.ycombinator.com/item?id=50982994"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="medium" data-created="1797789662" data-rank="7" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://pub.towardsai.net/the-only-ai-business-id-start-in-2027-6c33b6f968df?source=rss----98111c9905da---4">The Only AI Business I’d Start in 2027</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Argues that standalone AI apps are a poor bet for 2027 and the real money lies in hands-on deployment of AI workflows for businesses.</p>
+          <div class="meta"><span class="src-kicker">Medium · Towards AI</span> · Prashant kumar Singh · 8h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/the-only-ai-business-id-start-in-2027-6c33b6f968df?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/the-only-ai-business-id-start-in-2027-6c33b6f968df?source=rss----98111c9905da---4" data-title="The Only AI Business I’d Start in 2027" data-source="medium" data-label="Medium · Towards AI" data-gist="Argues that standalone AI apps are a poor bet for 2027 and the real money lies in hands-on deployment of AI workflows for businesses." data-cat="industry" data-discuss="https://pub.towardsai.net/the-only-ai-business-id-start-in-2027-6c33b6f968df?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="hackernews" data-created="1797810636" data-rank="8" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://verne.sh/goodbye-anthropic/">Goodbye, Anthropic</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>An author quits Anthropic over restrictions on what they may discuss, favouring open models; commenters dispute whether users are entitled to use it any way.</p>
+          <div class="meta"><span class="src-kicker">Hacker News</span> · ▲ 101 · 48 comments · 2h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://verne.sh/goodbye-anthropic/">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50983207">48 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://verne.sh/goodbye-anthropic/" data-title="Goodbye, Anthropic" data-source="hackernews" data-label="Hacker News" data-gist="An author quits Anthropic over restrictions on what they may discuss, favouring open models; commenters dispute whether users are entitled to use it any way." data-cat="industry" data-discuss="https://news.ycombinator.com/item?id=50983207"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="done">
+          <p class="done-h">You're caught up.</p>
+          <p class="done-sub"><b class="doneCount">9</b> <span class="doneNoun">stories</span> in The Wire · <b class="doneSaved">0</b> saved today</p>
+          <div class="actions">
+            <button class="btn" type="button" data-open-saved>Review what you saved</button>
+            <a class="btn" href="../archive.html">Earlier editions</a>
+          </div>
+          <p class="done-next">Next edition tomorrow, 8:00</p>
+        </div>
+      </section>
+      <section id="panel-learning" class="panel">
+        <p class="panel-intro">Essays, ideas and new tech worth slowing down to understand.</p>
+        <p class="trim" hidden><span class="trim-text"></span><button type="button" data-show-all>Show everything →</button></p>
+        <article class="item lead" data-src="substack" data-created="1797632023" data-rank="0" data-brief-item>
+        <div class="top-row">
+          <span class="src-kicker">Astral Codex Ten</span>
+          <span class="tag">Top story</span>
+        </div>
+        <h2><a href="https://www.astralcodexten.com/p/acx-survey-results-2026">ACX Survey Results 2026</a></h2>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Why it matters: Scott Alexander&#x27;s annual reader survey results give a data-driven look at the demographics, beliefs and habits of the rationalist-adjacent community.</p>
+        <div class="meta">Scott Alexander · 2d ago</div>
+        <div class="actions"><a class="btn btn-primary" href="https://www.astralcodexten.com/p/acx-survey-results-2026">Read the post →</a><button class="btn bm-btn" type="button" aria-pressed="false" data-url="https://www.astralcodexten.com/p/acx-survey-results-2026" data-title="ACX Survey Results 2026" data-source="substack" data-label="Astral Codex Ten" data-gist="Why it matters: Scott Alexander&#x27;s annual reader survey results give a data-driven look at the demographics, beliefs and habits of the rationalist-adjacent community." data-cat="learning" data-discuss="https://www.astralcodexten.com/p/acx-survey-results-2026"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <div class="grid">
+        <article class="item story" data-src="medium" data-created="1797811262" data-rank="1" data-brief-item>
+        <span class="src-kicker">Medium · Towards AI</span>
+        <h3><a href="https://pub.towardsai.net/ontology-for-rag-the-experts-knowledge-as-tables-fb7302b6b8d5?source=rss----98111c9905da---4">Ontology for RAG: The Expert’s Knowledge as Tables</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Part of an advent series on RAG: encode an expert&#x27;s domain knowledge as small tables of types, names and links that the retrieval pipeline consults.</p>
+        <div class="meta">Angela Shi · 2h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/ontology-for-rag-the-experts-knowledge-as-tables-fb7302b6b8d5?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/ontology-for-rag-the-experts-knowledge-as-tables-fb7302b6b8d5?source=rss----98111c9905da---4" data-title="Ontology for RAG: The Expert’s Knowledge as Tables" data-source="medium" data-label="Medium · Towards AI" data-gist="Part of an advent series on RAG: encode an expert&#x27;s domain knowledge as small tables of types, names and links that the retrieval pipeline consults." data-cat="learning" data-discuss="https://pub.towardsai.net/ontology-for-rag-the-experts-knowledge-as-tables-fb7302b6b8d5?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item story" data-src="hackernews" data-created="1797779161" data-rank="2" data-brief-item>
+        <span class="src-kicker">Hacker News</span>
+        <h3><a href="">Ask HN: What are your predictions for 2027?</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Readers forecast 2027: AI-driven simulation discoveries, a surge in local open-weight LLMs, and fears of heavy-handed AI regulation and enforcement.</p>
+        <div class="meta">▲ 401 · 942 comments · 11h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://news.ycombinator.com/item?id=50977627">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://news.ycombinator.com/item?id=50977627" data-title="Ask HN: What are your predictions for 2027?" data-source="hackernews" data-label="Hacker News" data-gist="Readers forecast 2027: AI-driven simulation discoveries, a surge in local open-weight LLMs, and fears of heavy-handed AI regulation and enforcement." data-cat="learning" data-discuss="https://news.ycombinator.com/item?id=50977627"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item story" data-src="medium" data-created="1797807662" data-rank="3" data-brief-item>
+        <span class="src-kicker">Medium · Towards AI</span>
+        <h3><a href="https://pub.towardsai.net/access-control-and-validity-dates-in-rag-retrieval-8c067314f659?source=rss----98111c9905da---4">Access Control and Validity Dates in RAG Retrieval</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>RAG advent door 11: apply access-rights and validity-date filters before ranking, so retrieval never surfaces documents the user shouldn&#x27;t see or expired ones.</p>
+        <div class="meta">Angela Shi · 3h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/access-control-and-validity-dates-in-rag-retrieval-8c067314f659?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/access-control-and-validity-dates-in-rag-retrieval-8c067314f659?source=rss----98111c9905da---4" data-title="Access Control and Validity Dates in RAG Retrieval" data-source="medium" data-label="Medium · Towards AI" data-gist="RAG advent door 11: apply access-rights and validity-date filters before ranking, so retrieval never surfaces documents the user shouldn&#x27;t see or expired ones." data-cat="learning" data-discuss="https://pub.towardsai.net/access-control-and-validity-dates-in-rag-retrieval-8c067314f659?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="tail">
+        <article class="item row" data-src="medium" data-created="1797804062" data-rank="4" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://pub.towardsai.net/llm-document-pipeline-translate-summarize-compare-redact-4c8f87406ea4?source=rss----98111c9905da---4">LLM Document Pipeline: Translate, Summarize, Compare, Redact</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>RAG advent door 10: handling non-question requests like translate, summarize, compare and redact, each with a typed result and its own validation check.</p>
+          <div class="meta"><span class="src-kicker">Medium · Towards AI</span> · Angela Shi · 4h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/llm-document-pipeline-translate-summarize-compare-redact-4c8f87406ea4?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/llm-document-pipeline-translate-summarize-compare-redact-4c8f87406ea4?source=rss----98111c9905da---4" data-title="LLM Document Pipeline: Translate, Summarize, Compare, Redact" data-source="medium" data-label="Medium · Towards AI" data-gist="RAG advent door 10: handling non-question requests like translate, summarize, compare and redact, each with a typed result and its own validation check." data-cat="learning" data-discuss="https://pub.towardsai.net/llm-document-pipeline-translate-summarize-compare-redact-4c8f87406ea4?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="substack" data-created="1797547353" data-rank="5" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://www.astralcodexten.com/p/load-bearing">Load-Bearing</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>A Scott Alexander essay on what is load-bearing: which beliefs, norms or institutions quietly hold up the structure and what happens when you remove them.</p>
+          <div class="meta"><span class="src-kicker">Astral Codex Ten</span> · Scott Alexander · 3d ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://www.astralcodexten.com/p/load-bearing">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://www.astralcodexten.com/p/load-bearing" data-title="Load-Bearing" data-source="substack" data-label="Astral Codex Ten" data-gist="A Scott Alexander essay on what is load-bearing: which beliefs, norms or institutions quietly hold up the structure and what happens when you remove them." data-cat="learning" data-discuss="https://www.astralcodexten.com/p/load-bearing"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="hackernews" data-created="1797775958" data-rank="6" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://news.ycombinator.com/item?id=50977135">Ask HN: Future of AI?</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>An Ask HN on where competitive advantage lies when AI does most coding; replies say programming has changed and orchestrating AI well matters most.</p>
+          <div class="meta"><span class="src-kicker">Ask HN</span> · ▲ 162 · 344 comments · 12h ago · <span class="also">also on Ask HN</span></div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://news.ycombinator.com/item?id=50977135">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://news.ycombinator.com/item?id=50977135" data-title="Ask HN: Future of AI?" data-source="hackernews" data-label="Ask HN" data-gist="An Ask HN on where competitive advantage lies when AI does most coding; replies say programming has changed and orchestrating AI well matters most." data-cat="learning" data-discuss="https://news.ycombinator.com/item?id=50977135"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="medium" data-created="1797800461" data-rank="7" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://pub.towardsai.net/rag-for-product-codes-and-part-numbers-eb262dff7480?source=rss----98111c9905da---4">RAG for Product Codes and Part Numbers</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>RAG advent door 9: finding part numbers and product codes by using short, expert-written lists to complement fuzzy semantic search.</p>
+          <div class="meta"><span class="src-kicker">Medium · Towards AI</span> · Angela Shi · 5h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/rag-for-product-codes-and-part-numbers-eb262dff7480?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/rag-for-product-codes-and-part-numbers-eb262dff7480?source=rss----98111c9905da---4" data-title="RAG for Product Codes and Part Numbers" data-source="medium" data-label="Medium · Towards AI" data-gist="RAG advent door 9: finding part numbers and product codes by using short, expert-written lists to complement fuzzy semantic search." data-cat="learning" data-discuss="https://pub.towardsai.net/rag-for-product-codes-and-part-numbers-eb262dff7480?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="hackernews" data-created="1797790276" data-rank="8" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://blog.yossarian.net/2026/12/20/a-17-year-old-macos-bug">A 17 year old macOS bug</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>A 17-year-old macOS bug involving HFS compressed files and Apple&#x27;s certificate store; commenters recall similar compression quirks Apple dismissed as intended behaviour.</p>
+          <div class="meta"><span class="src-kicker">Hacker News</span> · ▲ 159 · 19 comments · 8h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://blog.yossarian.net/2026/12/20/a-17-year-old-macos-bug">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50979750">19 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://blog.yossarian.net/2026/12/20/a-17-year-old-macos-bug" data-title="A 17 year old macOS bug" data-source="hackernews" data-label="Hacker News" data-gist="A 17-year-old macOS bug involving HFS compressed files and Apple&#x27;s certificate store; commenters recall similar compression quirks Apple dismissed as intended behaviour." data-cat="learning" data-discuss="https://news.ycombinator.com/item?id=50979750"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="medium" data-created="1797796861" data-rank="9" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://pub.towardsai.net/what-if-neural-networks-didnt-need-layers-i-built-one-around-a-fibonacci-spiral-f648e1caca13?source=rss----98111c9905da---4">What If Neural Networks Didn’t Need Layers? I Built One Around a Fibonacci Spiral</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>An experimental neural network that drops layered architecture, placing neurons along a Fibonacci spiral and connecting them by geometry instead.</p>
+          <div class="meta"><span class="src-kicker">Medium · Towards AI</span> · Christopher Alberto Hamonangan · 6h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/what-if-neural-networks-didnt-need-layers-i-built-one-around-a-fibonacci-spiral-f648e1caca13?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/what-if-neural-networks-didnt-need-layers-i-built-one-around-a-fibonacci-spiral-f648e1caca13?source=rss----98111c9905da---4" data-title="What If Neural Networks Didn’t Need Layers? I Built One Around a Fibonacci Spiral" data-source="medium" data-label="Medium · Towards AI" data-gist="An experimental neural network that drops layered architecture, placing neurons along a Fibonacci spiral and connecting them by geometry instead." data-cat="learning" data-discuss="https://pub.towardsai.net/what-if-neural-networks-didnt-need-layers-i-built-one-around-a-fibonacci-spiral-f648e1caca13?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="medium" data-created="1797793261" data-rank="10" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://pub.towardsai.net/how-to-build-authentication-and-authorization-in-a-backend-api-38c36ba6dc6f?source=rss----98111c9905da---4">How to Build Authentication and Authorization in a Backend API</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>A practical backend guide to password hashing, JWT auth, role-based access control and refresh tokens for production-ready API security.</p>
+          <div class="meta"><span class="src-kicker">Medium · Towards AI</span> · Chhoeun K.Keaphirunphirakbot · 7h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/how-to-build-authentication-and-authorization-in-a-backend-api-38c36ba6dc6f?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/how-to-build-authentication-and-authorization-in-a-backend-api-38c36ba6dc6f?source=rss----98111c9905da---4" data-title="How to Build Authentication and Authorization in a Backend API" data-source="medium" data-label="Medium · Towards AI" data-gist="A practical backend guide to password hashing, JWT auth, role-based access control and refresh tokens for production-ready API security." data-cat="learning" data-discuss="https://pub.towardsai.net/how-to-build-authentication-and-authorization-in-a-backend-api-38c36ba6dc6f?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="substack" data-created="1797440792" data-rank="11" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones">Building AI agents with Angie Jones</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Why it matters: Block saw barely faster shipping despite ~95% AI adoption; Angie Jones explains how engineers can build, test and secure their own agents.</p>
+          <div class="meta"><span class="src-kicker">The Pragmatic Engineer</span> · Gergely Orosz · 4d ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones" data-title="Building AI agents with Angie Jones" data-source="substack" data-label="The Pragmatic Engineer" data-gist="Why it matters: Block saw barely faster shipping despite ~95% AI adoption; Angie Jones explains how engineers can build, test and secure their own agents." data-cat="learning" data-discuss="https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="substack" data-created="1797386613" data-rank="12" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://www.astralcodexten.com/p/why-catholic-conversions-in-tech">Why Catholic Conversions In Tech?</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Scott Alexander explores why Catholic conversions seem to be rising among tech people, weighing possible cultural and psychological explanations.</p>
+          <div class="meta"><span class="src-kicker">Astral Codex Ten</span> · Scott Alexander · 5d ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://www.astralcodexten.com/p/why-catholic-conversions-in-tech">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://www.astralcodexten.com/p/why-catholic-conversions-in-tech" data-title="Why Catholic Conversions In Tech?" data-source="substack" data-label="Astral Codex Ten" data-gist="Scott Alexander explores why Catholic conversions seem to be rising among tech people, weighing possible cultural and psychological explanations." data-cat="learning" data-discuss="https://www.astralcodexten.com/p/why-catholic-conversions-in-tech"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item row" data-src="medium" data-created="1797786061" data-rank="13" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://pub.towardsai.net/ai-is-finding-its-own-mysteries-now-can-it-crack-them-by-itself-6850a4c4e94f?source=rss----98111c9905da---4">AI Is Finding Its Own Mysteries Now. Can It Crack Them by Itself?</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Research AI systems now pick their own questions, run analyses and grade their own answers, and the grading step is proving the hardest part.</p>
+          <div class="meta"><span class="src-kicker">Medium · Towards AI</span> · Hayanan · 9h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://pub.towardsai.net/ai-is-finding-its-own-mysteries-now-can-it-crack-them-by-itself-6850a4c4e94f?source=rss----98111c9905da---4">Read →</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://pub.towardsai.net/ai-is-finding-its-own-mysteries-now-can-it-crack-them-by-itself-6850a4c4e94f?source=rss----98111c9905da---4" data-title="AI Is Finding Its Own Mysteries Now. Can It Crack Them by Itself?" data-source="medium" data-label="Medium · Towards AI" data-gist="Research AI systems now pick their own questions, run analyses and grade their own answers, and the grading step is proving the hardest part." data-cat="learning" data-discuss="https://pub.towardsai.net/ai-is-finding-its-own-mysteries-now-can-it-crack-them-by-itself-6850a4c4e94f?source=rss----98111c9905da---4"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="done">
+          <p class="done-h">You're caught up.</p>
+          <p class="done-sub"><b class="doneCount">14</b> <span class="doneNoun">stories</span> in Deep Dives · <b class="doneSaved">0</b> saved today</p>
+          <div class="actions">
+            <button class="btn" type="button" data-open-saved>Review what you saved</button>
+            <a class="btn" href="../archive.html">Earlier editions</a>
+          </div>
+          <p class="done-next">Next edition tomorrow, 8:00</p>
+        </div>
+      </section>
+      <section id="panel-products" class="panel">
+        <p class="panel-intro">Products, repos and apps to look out for and actually use.</p>
+        <p class="trim" hidden><span class="trim-text"></span><button type="button" data-show-all>Show everything →</button></p>
+        <article class="item lead" data-src="hackernews" data-created="1797760206" data-rank="0" data-brief-item>
+        <div class="top-row">
+          <span class="src-kicker">Hacker News</span>
+          <span class="tag">Top story · most discussed</span>
+        </div>
+        <h2><a href="">Show HN: A web browser for going down rabbit holes</a></h2>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Why it matters: Canvas Browser swaps tabs for a spatial canvas, aimed at researchers following leads; commenters note earlier graph browsers and suggest tldraw.</p>
+        <div class="meta">▲ 429 · 190 comments · 16h ago</div>
+        <div class="actions"><a class="btn btn-primary" href="https://news.ycombinator.com/item?id=50975131">Read the story →</a><button class="btn bm-btn" type="button" aria-pressed="false" data-url="https://news.ycombinator.com/item?id=50975131" data-title="Show HN: A web browser for going down rabbit holes" data-source="hackernews" data-label="Hacker News" data-gist="Why it matters: Canvas Browser swaps tabs for a spatial canvas, aimed at researchers following leads; commenters note earlier graph browsers and suggest tldraw." data-cat="products" data-discuss="https://news.ycombinator.com/item?id=50975131"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <div class="grid">
+        <article class="item story" data-src="hackernews" data-created="1797790976" data-rank="1" data-brief-item>
+        <span class="src-kicker">Hacker News</span>
+        <h3><a href="https://github.com/deepseek-ai/3fs">3FS: High Performance Distributed Filesystem</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>DeepSeek&#x27;s 3FS filesystem reportedly holds ~100 PiB of KVCache on 300 nodes; skeptics note few commits and an author-less whitepaper, suspecting slop.</p>
+        <div class="meta">▲ 257 · 54 comments · 8h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://github.com/deepseek-ai/3fs">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50979897">54 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://github.com/deepseek-ai/3fs" data-title="3FS: High Performance Distributed Filesystem" data-source="hackernews" data-label="Hacker News" data-gist="DeepSeek&#x27;s 3FS filesystem reportedly holds ~100 PiB of KVCache on 300 nodes; skeptics note few commits and an author-less whitepaper, suspecting slop." data-cat="products" data-discuss="https://news.ycombinator.com/item?id=50979897"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item story" data-src="hackernews" data-created="1797734583" data-rank="2" data-brief-item>
+        <span class="src-kicker">Show HN</span>
+        <h3><a href="https://github.com/gianklug/esp-dect">Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>ESP-DECT runs a DECT base station on a $5 ESP32-S3 without DECT silicon, working with Gigaset handsets; non-US bands would need code changes.</p>
+        <div class="meta">▲ 150 · 49 comments · 23h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://github.com/gianklug/esp-dect">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50972864">49 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://github.com/gianklug/esp-dect" data-title="Show HN: ESP-DECT, a DECT base station on a $5 ESP32-S3, no DECT chip" data-source="hackernews" data-label="Show HN" data-gist="ESP-DECT runs a DECT base station on a $5 ESP32-S3 without DECT silicon, working with Gigaset handsets; non-US bands would need code changes." data-cat="products" data-discuss="https://news.ycombinator.com/item?id=50972864"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <article class="item story" data-src="hackernews" data-created="1797777615" data-rank="3" data-brief-item>
+        <span class="src-kicker">Show HN</span>
+        <h3><a href="https://github.com/hitxueliang/cancel-without-pain">Show HN: Open list of 51 direct cancellation links and refund dispute scripts</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>An MIT-licensed markdown list of 51 direct subscription-cancellation links and refund-dispute scripts; commenters suggest last-verified dates and noting US-only rules.</p>
+        <div class="meta">▲ 139 · 13 comments · 11h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://github.com/hitxueliang/cancel-without-pain">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50977377">13 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://github.com/hitxueliang/cancel-without-pain" data-title="Show HN: Open list of 51 direct cancellation links and refund dispute scripts" data-source="hackernews" data-label="Show HN" data-gist="An MIT-licensed markdown list of 51 direct subscription-cancellation links and refund-dispute scripts; commenters suggest last-verified dates and noting US-only rules." data-cat="products" data-discuss="https://news.ycombinator.com/item?id=50977377"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="tail">
+        <article class="item row" data-src="hackernews" data-created="1797789264" data-rank="4" data-brief-item>
+        <div class="row-main">
+          <h4 class="row-title"><a href="https://luxir.org/">Luxir: Open-source, Full-text, vector and faceted search with analytics engine</a></h4>
+          <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Luxir is an open-source C++ search engine from Solr&#x27;s creator offering full-text, vector, faceted search and analytics, without Lucene or Java.</p>
+          <div class="meta"><span class="src-kicker">Hacker News</span> · ▲ 116 · 19 comments · 8h ago</div>
+        </div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://luxir.org/">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50979538">19 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://luxir.org/" data-title="Luxir: Open-source, Full-text, vector and faceted search with analytics engine" data-source="hackernews" data-label="Hacker News" data-gist="Luxir is an open-source C++ search engine from Solr&#x27;s creator offering full-text, vector, faceted search and analytics, without Lucene or Java." data-cat="products" data-discuss="https://news.ycombinator.com/item?id=50979538"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="done">
+          <p class="done-h">You're caught up.</p>
+          <p class="done-sub"><b class="doneCount">5</b> <span class="doneNoun">stories</span> in Worth a Try · <b class="doneSaved">0</b> saved today</p>
+          <div class="actions">
+            <button class="btn" type="button" data-open-saved>Review what you saved</button>
+            <a class="btn" href="../archive.html">Earlier editions</a>
+          </div>
+          <p class="done-next">Next edition tomorrow, 8:00</p>
+        </div>
+      </section>
+      <section id="panel-personal" class="panel">
+        <p class="panel-intro">Your world beyond tech — local, hobby and the rest of your personal feed.</p>
+        <p class="trim" hidden><span class="trim-text"></span><button type="button" data-show-all>Show everything →</button></p>
+        <article class="item lead" data-src="substack" data-created="1797472719" data-rank="0" data-brief-item>
+        <div class="top-row">
+          <span class="src-kicker">Astral Codex Ten</span>
+          <span class="tag">Top story</span>
+        </div>
+        <h2><a href="https://www.astralcodexten.com/p/supplements-ive-stuck-with">Supplements I’ve Stuck With</a></h2>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Scott Alexander shares which health supplements he has actually kept taking over the years, with his reasoning on what seems to work.</p>
+        <div class="meta">Scott Alexander · 4d ago</div>
+        <div class="actions"><a class="btn btn-primary" href="https://www.astralcodexten.com/p/supplements-ive-stuck-with">Read the post →</a><button class="btn bm-btn" type="button" aria-pressed="false" data-url="https://www.astralcodexten.com/p/supplements-ive-stuck-with" data-title="Supplements I’ve Stuck With" data-source="substack" data-label="Astral Codex Ten" data-gist="Scott Alexander shares which health supplements he has actually kept taking over the years, with his reasoning on what seems to work." data-cat="personal" data-discuss="https://www.astralcodexten.com/p/supplements-ive-stuck-with"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        <div class="grid">
+        <article class="item story" data-src="hackernews" data-created="1797788503" data-rank="1" data-brief-item>
+        <span class="src-kicker">Hacker News</span>
+        <h3><a href="https://loderunner2099.techpique.com">Lode Runner 2099 (now with online vs/coop play)</a></h3>
+        <p class="gist"><span class="gm" title="AI-written summary" aria-hidden="true">&#10022;</span>Lode Runner 2099 adds online versus and co-op play, prompting nostalgia about playing the classic on Apple II, Mac and Game Boy.</p>
+        <div class="meta">▲ 82 · 26 comments · 8h ago</div>
+        <div class="actions"><a class="btn btn-primary btn-sm" href="https://loderunner2099.techpique.com">Read →</a><a class="btn btn-sm" href="https://news.ycombinator.com/item?id=50979374">26 comments</a><button class="btn bm-btn btn-sm" type="button" aria-pressed="false" data-url="https://loderunner2099.techpique.com" data-title="Lode Runner 2099 (now with online vs/coop play)" data-source="hackernews" data-label="Hacker News" data-gist="Lode Runner 2099 adds online versus and co-op play, prompting nostalgia about playing the classic on Apple II, Mac and Game Boy." data-cat="personal" data-discuss="https://news.ycombinator.com/item?id=50979374"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="bm-label">Save</span></button></div>
+      </article>
+        </div>
+        <div class="done">
+          <p class="done-h">You're caught up.</p>
+          <p class="done-sub"><b class="doneCount">2</b> <span class="doneNoun">stories</span> in Off the Clock · <b class="doneSaved">0</b> saved today</p>
+          <div class="actions">
+            <button class="btn" type="button" data-open-saved>Review what you saved</button>
+            <a class="btn" href="../archive.html">Earlier editions</a>
+          </div>
+          <p class="done-next">Next edition tomorrow, 8:00</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="in">
+      <div class="provenance">Personalized from — Substack: curated list (fallback) · Medium: your follows</div>
+      Built from <a href="https://hn.algolia.com/api">Hacker News</a>,
+      <a href="https://www.reddit.com">Reddit</a>, Substack &amp; Medium ·
+      <a href="../archive.html">archive</a>
+    </div>
+  </footer>
+
+  <div class="bm-backdrop" id="bmBackdrop"></div>
+  <aside class="bm-drawer" id="bmDrawer" aria-label="Saved stories">
+    <div class="bm-head">
+      <h2>Saved</h2>
+      <div class="bm-head-actions">
+        <button class="bm-export" id="bmExport" type="button" title="Export as JSON">Export</button>
+        <button class="bm-import-btn" id="bmImportBtn" type="button" title="Import from JSON">Import</button>
+        <input type="file" id="bmImportFile" accept=".json" style="display:none">
+        <button class="bm-close" id="bmClose" type="button" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div class="bm-newgroup">
+      <input id="bmNewName" type="text" placeholder="New group name&#8230;" maxlength="40" aria-label="New group name">
+      <button id="bmAddGroup" type="button">Add</button>
+    </div>
+    <div class="bm-body" id="bmBody"></div>
+  </aside>
+
+  <script>
+  (function () {
+    "use strict";
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+    /* ---- Saved stories ---- */
+    var savedCount = 0;
+    try {
+      var BM_KEY = "db_bookmarks_v1", UNSORTED = "__unsorted__";
+      function bmLoad() {
+        try { var s = JSON.parse(localStorage.getItem(BM_KEY)); if (s && s.items) { s.groups = s.groups || []; return s; } } catch (e) { console.error("[daily-brief] bmLoad", e); }
+        return { groups: [], items: {} };
+      }
+      function bmSave() { try { localStorage.setItem(BM_KEY, JSON.stringify(bmState)); } catch (e) { console.error("[daily-brief] bmSave", e); } }
+      var bmState = bmLoad();
+      var body = document.getElementById("bmBody");
+      var countEl = document.getElementById("bmCount");
+      var tabBtn = document.getElementById("bmTab");
+      var drawer = document.getElementById("bmDrawer");
+      var backdrop = document.getElementById("bmBackdrop");
+      var newName = document.getElementById("bmNewName");
+
+      function count() { return Object.keys(bmState.items).length; }
+      function groupsAll() { return [{ id: UNSORTED, name: "Unsorted" }].concat(bmState.groups); }
+      function itemsIn(gid) {
+        return Object.keys(bmState.items).map(function (k) { return bmState.items[k]; })
+          .filter(function (it) { return (it.group || UNSORTED) === gid; })
+          .sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+      }
+      function updateCount() {
+        savedCount = count();
+        countEl.textContent = savedCount;
+        tabBtn.classList.toggle("has", savedCount > 0);
+        document.querySelectorAll(".doneSaved").forEach(function (n) { n.textContent = savedCount; });
+      }
+      function syncButtons() {
+        document.querySelectorAll(".bm-btn").forEach(function (b) {
+          var on = !!bmState.items[b.getAttribute("data-url")];
+          b.classList.toggle("on", on);
+          var lab = b.querySelector(".bm-label");
+          if (lab) lab.textContent = on ? "Saved" : "Save";
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      function itemNode(it) {
+        var w = el("div", "bm-item");
+        var a = el("a", "t", it.title || it.url); a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+        w.appendChild(a);
+        var r2 = el("div", "row2");
+        r2.appendChild(el("span", "src", it.label || it.source || ""));
+        var sel = document.createElement("select");
+        groupsAll().forEach(function (g) {
+          var o = document.createElement("option"); o.value = g.id; o.textContent = g.name;
+          if ((it.group || UNSORTED) === g.id) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.onchange = function () { bmState.items[it.url].group = sel.value; bmSave(); render(); };
+        r2.appendChild(sel);
+        var rm = el("button", "rm", "×"); rm.title = "Remove"; rm.setAttribute("aria-label", "Remove");
+        rm.onclick = function () { delete bmState.items[it.url]; bmSave(); render(); syncButtons(); updateCount(); };
+        r2.appendChild(rm);
+        w.appendChild(r2);
+        return w;
+      }
+      function render() {
+        body.innerHTML = "";
+        if (!count()) { body.appendChild(el("div", "bm-empty", "Nothing saved yet. Hit Save on any story and it lands here — stored in this browser, exportable as JSON.")); return; }
+        groupsAll().forEach(function (g) {
+          var items = itemsIn(g.id);
+          if (!items.length && g.id === UNSORTED) return;
+          var wrap = el("div", "bm-group");
+          var h = el("div", "bm-group-h");
+          var name = el("span", "name", g.name);
+          name.appendChild(el("span", "n", "  " + items.length));
+          h.appendChild(name);
+          if (g.id !== UNSORTED) {
+            var del = el("button", "bm-del-group", "delete");
+            del.onclick = function () {
+              bmState.groups = bmState.groups.filter(function (x) { return x.id !== g.id; });
+              Object.keys(bmState.items).forEach(function (k) { if (bmState.items[k].group === g.id) bmState.items[k].group = UNSORTED; });
+              bmSave(); render();
+            };
+            h.appendChild(del);
+          }
+          wrap.appendChild(h);
+          items.forEach(function (it) { wrap.appendChild(itemNode(it)); });
+          body.appendChild(wrap);
+        });
+      }
+      function addGroup() {
+        var name = (newName.value || "").trim();
+        if (!name) return;
+        bmState.groups.push({ id: "g" + Date.now() + Math.floor(Math.random() * 1000), name: name });
+        newName.value = ""; bmSave(); render();
+      }
+      document.getElementById("bmAddGroup").onclick = addGroup;
+      newName.addEventListener("keydown", function (e) { if (e.key === "Enter") addGroup(); });
+
+      function openDrawer() { drawer.classList.add("open"); backdrop.classList.add("open"); render(); document.getElementById("bmClose").focus(); }
+      function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); tabBtn.focus(); }
+      tabBtn.onclick = openDrawer;
+      document.getElementById("bmClose").onclick = closeDrawer;
+      backdrop.onclick = closeDrawer;
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(); });
+      document.querySelectorAll("[data-open-saved]").forEach(function (b) { b.onclick = openDrawer; });
+
+      document.getElementById("bmExport").onclick = function () {
+        try {
+          var blob = new Blob([JSON.stringify(bmState, null, 2)], { type: "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "daily-brief-saved.json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+        } catch (e) { console.error("[daily-brief] export", e); }
+      };
+      document.getElementById("bmImportBtn").onclick = function () { document.getElementById("bmImportFile").click(); };
+      document.getElementById("bmImportFile").onchange = function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var imported = JSON.parse(ev.target.result);
+            if (imported && imported.items) {
+              for (var k in imported.items) { bmState.items[k] = imported.items[k]; }
+              if (imported.groups) {
+                imported.groups.forEach(function (g) {
+                  if (!bmState.groups.some(function (x) { return x.id === g.id; })) bmState.groups.push(g);
+                });
+              }
+              bmSave(); render(); syncButtons(); updateCount();
+            }
+          } catch (err) { alert("Invalid saved-stories file"); }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      };
+
+      document.querySelectorAll(".bm-btn").forEach(function (btn) {
+        var u = btn.getAttribute("data-url");
+        if (!u) return;
+        btn.addEventListener("click", function () {
+          if (bmState.items[u]) { delete bmState.items[u]; }
+          else {
+            bmState.items[u] = {
+              url: u, title: btn.getAttribute("data-title"), source: btn.getAttribute("data-source"),
+              label: btn.getAttribute("data-label"), gist: btn.getAttribute("data-gist"),
+              cat: btn.getAttribute("data-cat"), discuss: btn.getAttribute("data-discuss"),
+              group: UNSORTED, savedAt: Date.now()
+            };
+          }
+          bmSave(); syncButtons(); updateCount();
+          if (drawer.classList.contains("open")) render();
+        });
+      });
+      syncButtons(); updateCount();
+    } catch (e) { console.error("[daily-brief] saved-stories init failed", e); }
+
+    /* ---- Visit state ---- */
+    try {
+      var VISIT_KEY = "db_visit_state";
+      var now = Date.now();
+      var visitState;
+      try { visitState = JSON.parse(localStorage.getItem(VISIT_KEY)) || {}; } catch (e) { visitState = {}; }
+      var lastVisit = visitState.lastVisit || 0;
+      var seen = visitState.seen || {};
+      var SEEN_TTL = 14 * 24 * 60 * 60 * 1000;
+      Object.keys(seen).forEach(function (key) {
+        if (typeof seen[key] !== "number") seen[key] = now;
+        if (now - seen[key] > SEEN_TTL) delete seen[key];
+      });
+      var tabNewCounts = {}, totalNew = 0;
+      document.querySelectorAll("[data-brief-item][data-created]").forEach(function (card) {
+        var created = parseInt(card.getAttribute("data-created"), 10) * 1000;
+        var link = card.querySelector("h2 a, h3 a, .row-title a");
+        var key = link ? link.href : String(created);
+        if (seen[key]) {
+          card.classList.add("seen");
+        } else if (created > lastVisit && lastVisit > 0) {
+          card.classList.add("new-item");
+          totalNew++;
+          var panel = card.closest(".panel");
+          if (panel) {
+            var pid = panel.id.replace("panel-", "");
+            tabNewCounts[pid] = (tabNewCounts[pid] || 0) + 1;
+          }
+        }
+        seen[key] = now;
+      });
+      document.querySelectorAll(".new-count[data-tab-key]").forEach(function (n) {
+        var c = tabNewCounts[n.getAttribute("data-tab-key")] || 0;
+        if (c > 0) n.textContent = c + " new";
+      });
+      if (totalNew > 0) {
+        document.getElementById("newNum").textContent = totalNew;
+        document.getElementById("newStat").hidden = false;
+        var gn = document.getElementById("glanceNew");
+        if (gn) { gn.className = "new"; gn.textContent = " · " + totalNew + " new"; }
+      }
+      try { localStorage.setItem(VISIT_KEY, JSON.stringify({ lastVisit: now, seen: seen })); } catch (e) {}
+    } catch (e) { console.error("[daily-brief] visit-state init failed", e); }
+
+    /* ---- View controls: source filter (multi-select, hides) + show budget ----
+       One applyView() owns visibility so the two controls compose instead of
+       fighting: budget counts positions within the *filtered* set. */
+    try {
+      var FILTER_KEY = "db_source_filter_v2", BUDGET_KEY = "db_budget_v1";
+      var SECS_PER_STORY = 10;
+      var chipBar = document.getElementById("chips");
+      var chips = chipBar ? chipBar.querySelectorAll(".chip") : [];
+      var clearBtn = document.getElementById("chipClear");
+      var budgetBar = document.getElementById("budget");
+      var readout = document.getElementById("readout");
+
+      var active = new Set();
+      try { (JSON.parse(sessionStorage.getItem(FILTER_KEY)) || []).forEach(function (s) { active.add(s); }); } catch (e) {}
+      var budget = 0;
+      try { budget = parseInt(localStorage.getItem(BUDGET_KEY), 10) || 0; } catch (e) { budget = 0; }
+
+      function persist() {
+        try {
+          if (active.size) sessionStorage.setItem(FILTER_KEY, JSON.stringify([].concat(Array.from(active))));
+          else sessionStorage.removeItem(FILTER_KEY);
+          localStorage.setItem(BUDGET_KEY, String(budget));
+        } catch (e) {}
+      }
+
+      function applyView() {
+        var grandTotal = 0;
+        document.querySelectorAll(".panel").forEach(function (panel) {
+          var shown = 0, matched = 0;
+          panel.querySelectorAll("[data-brief-item]").forEach(function (card) {
+            var srcOk = !active.size || active.has(card.getAttribute("data-src"));
+            if (srcOk) matched++;
+            var vis = srcOk && (!budget || shown < budget);
+            if (vis) shown++;
+            card.classList.toggle("is-hidden", !vis);
+            /* keep hidden cards out of the tab order */
+            card.querySelectorAll("a, button").forEach(function (n) {
+              if (vis) n.removeAttribute("tabindex"); else n.setAttribute("tabindex", "-1");
+            });
+          });
+          ["grid", "tail"].forEach(function (cls) {
+            var box = panel.querySelector("." + cls);
+            if (box) box.hidden = !box.querySelector("[data-brief-item]:not(.is-hidden)");
+          });
+          var trim = panel.querySelector(".trim");
+          if (trim) {
+            var hiddenByBudget = matched - shown;
+            trim.hidden = hiddenByBudget <= 0;
+            var label = trim.querySelector(".trim-text");
+            if (label) label.textContent = "Showing the top " + shown + " of " + matched + " — " + hiddenByBudget + " more below your cutoff.";
+          }
+          var dc = panel.querySelector(".doneCount");
+          if (dc) dc.textContent = shown;
+          var dn = panel.querySelector(".doneNoun");
+          if (dn) dn.textContent = shown === 1 ? "story" : "stories";
+          grandTotal += shown;
+        });
+        if (readout) {
+          var mins = Math.max(1, Math.round(grandTotal * SECS_PER_STORY / 60));
+          readout.textContent = "≈ " + mins + " min";
+        }
+        chips.forEach(function (c) {
+          var on = active.has(c.getAttribute("data-src"));
+          c.classList.toggle("on", on);
+          c.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (clearBtn) clearBtn.hidden = active.size === 0;
+        if (budgetBar) budgetBar.querySelectorAll("button").forEach(function (b) {
+          var on = parseInt(b.getAttribute("data-budget"), 10) === budget;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      chips.forEach(function (c) {
+        c.addEventListener("click", function () {
+          var s = c.getAttribute("data-src");
+          if (active.has(s)) active.delete(s); else active.add(s);
+          persist(); applyView();
+        });
+      });
+      if (clearBtn) clearBtn.addEventListener("click", function () { active.clear(); persist(); applyView(); });
+      if (budgetBar) budgetBar.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          budget = parseInt(b.getAttribute("data-budget"), 10) || 0;
+          persist(); applyView();
+        });
+      });
+      document.querySelectorAll("[data-show-all]").forEach(function (b) {
+        b.addEventListener("click", function () { budget = 0; persist(); applyView(); });
+      });
+      applyView();
+    } catch (e) { console.error("[daily-brief] view-controls init failed", e); }
+  })();
+  </script>
+</body>
+</html>
